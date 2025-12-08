@@ -1,0 +1,59 @@
+name: Security Scanning
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+  schedule:
+    - cron: '0 2 * * 0'  # Weekly scan on Sunday at 2 AM
+
+jobs:
+  security:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Run Snyk Security Scan
+      uses: snyk/actions/node@master
+      env:
+        SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+      with:
+        args: --severity-threshold=high
+    
+    - name: Run OWASP Dependency Check
+      uses: jeremylong/DependencyCheck_Action@main
+      with:
+        project: 'Audityzer-PRO'
+        path: '.'
+        format: 'JSON'
+        args: >
+          --enableExperimental
+          --enableNVD
+    
+    - name: Upload security reports
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: security-reports
+        path: |
+          dependency-check-report.json
+          snyk-report.json
+    
+    - name: Create security report summary
+      if: always()
+      run: |
+        echo "## Security Scan Report" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "### Snyk Results" >> $GITHUB_STEP_SUMMARY
+        echo "Vulnerability scanning completed" >> $GITHUB_STEP_SUMMARY
+        echo "" >> $GITHUB_STEP_SUMMARY
+        echo "### Dependency Check" >> $GITHUB_STEP_SUMMARY
+        echo "Dependency vulnerabilities scanned" >> $GITHUB_STEP_SUMMARY
+    
+    - name: Fail on high severity issues
+      if: failure()
+      run: |
+        echo "Security scan failed due to high severity vulnerabilities"
+        exit 1
