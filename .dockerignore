@@ -1,0 +1,60 @@
+# Build and Development
+node_modules
+npm-debug.log
+yarn-error.log
+.yarn
+.env
+.env.*
+.git
+.gitignore
+
+# Testing
+.test
+.coverage
+coverage
+.jest
+
+# Documentation
+README.md
+docs
+.github
+
+# IDEs and Editors
+.vscode
+.idea
+*.swp
+*.swo
+*~
+.DS_Store
+
+# CI/CD
+.gitlab-ci.yml
+.travis.yml
+Jenkinsfile
+.circleci
+
+# Docker
+Dockerfile
+.dockerignore
+
+# Package Manager Configs
+package-lock.json
+yarn.lock
+.npmrc
+.yarnrc
+
+# Temporary Files
+.tmp
+*.log
+*.pid
+*.seed
+
+# Build Artifacts
+dist
+build
+out
+
+# Local Development
+.venv
+venv
+.Python
